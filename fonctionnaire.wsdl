@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  WSDL — Service SOAP : Registre des Fonctionnaires de l'État
+  URL du service : http://localhost/projetapi/api/soap.php
+  Tester avec    : SoapUI ou Postman (raw XML / SOAP)
+  ============================================================
+-->
+<definitions
+  name="FonctionnaireService"
+  targetNamespace="http://localhost/projetapi/api/"
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="cccc"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- ========================================================
+       TYPES — Schéma XML des données échangées
+  ======================================================== -->
+  <types>
+    <xsd:schema targetNamespace="http://localhost/projetapi/api/">
+
+      <!-- Type Fonctionnaire -->
+      <xsd:complexType name="Fonctionnaire">
+        <xsd:sequence>
+          <xsd:element name="id"               type="xsd:integer"/>
+          <xsd:element name="matricule"         type="xsd:string"/>
+          <xsd:element name="nom"               type="xsd:string"/>
+          <xsd:element name="prenom"            type="xsd:string"/>
+          <xsd:element name="date_naissance"    type="xsd:string"/>
+          <xsd:element name="grade"             type="xsd:string"/>
+          <xsd:element name="categorie"         type="xsd:string"/>
+          <xsd:element name="date_recrutement"  type="xsd:string"/>
+          <xsd:element name="statut"            type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- Type Réponse simple -->
+      <xsd:complexType name="SimpleResponse">
+        <xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+          <xsd:element name="message" type="xsd:string"/>
+          <xsd:element name="id"      type="xsd:integer" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+    </xsd:schema>
+  </types>
+
+  <!-- ========================================================
+       MESSAGES — Paramètres d'entrée et de sortie
+  ======================================================== -->
+
+  <!-- getFonctionnaires -->
+  <message name="getFonctionnairesRequest"/>
+  <message name="getFonctionnairesResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- getFonctionnaireByMatricule -->
+  <message name="getFonctionnaireByMatriculeRequest">
+    <part name="matricule" type="xsd:string"/>
+  </message>
+  <message name="getFonctionnaireByMatriculeResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- createFonctionnaire -->
+  <message name="createFonctionnaireRequest">
+    <part name="matricule"        type="xsd:string"/>
+    <part name="nom"              type="xsd:string"/>
+    <part name="prenom"           type="xsd:string"/>
+    <part name="date_naissance"   type="xsd:string"/>
+    <part name="grade"            type="xsd:string"/>
+    <part name="categorie"        type="xsd:string"/>
+    <part name="date_recrutement" type="xsd:string"/>
+  </message>
+  <message name="createFonctionnaireResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- updateGrade -->
+  <message name="updateGradeRequest">
+    <part name="matricule"     type="xsd:string"/>
+    <part name="nouveau_grade" type="xsd:string"/>
+  </message>
+  <message name="updateGradeResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- desactiverFonctionnaire -->
+  <message name="desactiverFonctionnaireRequest">
+    <part name="matricule" type="xsd:string"/>
+  </message>
+  <message name="desactiverFonctionnaireResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- ========================================================
+       PORT TYPE — Déclaration des opérations
+  ======================================================== -->
+  <portType name="FonctionnairePortType">
+
+    <operation name="getFonctionnaires">
+      <documentation>Retourne la liste de tous les fonctionnaires actifs</documentation>
+      <input  message="tns:getFonctionnairesRequest"/>
+      <output message="tns:getFonctionnairesResponse"/>
+    </operation>
+
+    <operation name="getFonctionnaireByMatricule">
+      <documentation>Retourne un fonctionnaire selon son matricule unique</documentation>
+      <input  message="tns:getFonctionnaireByMatriculeRequest"/>
+      <output message="tns:getFonctionnaireByMatriculeResponse"/>
+    </operation>
+
+    <operation name="createFonctionnaire">
+      <documentation>Enregistre un nouveau fonctionnaire dans le registre officiel</documentation>
+      <input  message="tns:createFonctionnaireRequest"/>
+      <output message="tns:createFonctionnaireResponse"/>
+    </operation>
+
+    <operation name="updateGrade">
+      <documentation>Met à jour le grade d'un fonctionnaire existant</documentation>
+      <input  message="tns:updateGradeRequest"/>
+      <output message="tns:updateGradeResponse"/>
+    </operation>
+
+    <operation name="desactiverFonctionnaire">
+      <documentation>Passe le statut d'un fonctionnaire à 'retraite'</documentation>
+      <input  message="tns:desactiverFonctionnaireRequest"/>
+      <output message="tns:desactiverFonctionnaireResponse"/>
+    </operation>
+
+  </portType>
+
+  <!-- ========================================================
+       BINDING — Protocole SOAP utilisé
+  ======================================================== -->
+  <binding name="FonctionnaireBinding" type="tns:FonctionnairePortType">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <operation name="getFonctionnaires">
+      <soap:operation soapAction="getFonctionnaires"/>
+      <input>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </input>
+      <output>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </output>
+    </operation>
+
+    <operation name="getFonctionnaireByMatricule">
+      <soap:operation soapAction="getFonctionnaireByMatricule"/>
+      <input>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </input>
+      <output>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </output>
+    </operation>
+
+    <operation name="createFonctionnaire">
+      <soap:operation soapAction="createFonctionnaire"/>
+      <input>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </input>
+      <output>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </output>
+    </operation>
+
+    <operation name="updateGrade">
+      <soap:operation soapAction="updateGrade"/>
+      <input>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </input>
+      <output>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </output>
+    </operation>
+
+    <operation name="desactiverFonctionnaire">
+      <soap:operation soapAction="desactiverFonctionnaire"/>
+      <input>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </input>
+      <output>
+        <soap:body use="encoded"
+          namespace="http://localhost/projetapi/api/"
+          encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/>
+      </output>
+    </operation>
+
+  </binding>
+
+  <!-- ========================================================
+       SERVICE — Point d'accès réseau
+  ======================================================== -->
+  <service name="FonctionnaireService">
+    <documentation>
+      Service SOAP de gestion du registre officiel des fonctionnaires de l'État.
+      Opérations disponibles : consultation, création, mise à jour de grade, désactivation.
+    </documentation>
+    <port name="FonctionnairePort" binding="tns:FonctionnaireBinding">
+      <soap:address location="http://localhost/projetapi/api/soap.php"/>
+    </port>
+  </service>
+
+</definitions>
